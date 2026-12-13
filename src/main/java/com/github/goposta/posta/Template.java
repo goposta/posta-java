@@ -19,7 +19,14 @@ public class Template {
     @JsonProperty("workspace_id")
     private Long workspaceId;
 
+    /**
+     * Name is the template's identifier, like {@code welcome-email}: what
+     * a send passes as {@code template}. DisplayName is its label.
+     */
     private String name;
+
+    @JsonProperty("display_name")
+    private String displayName;
 
     private String description;
 
@@ -48,6 +55,7 @@ public class Template {
     public long getUserId() { return userId; }
     public Long getWorkspaceId() { return workspaceId; }
     public String getName() { return name; }
+    public String getDisplayName() { return displayName; }
     public String getDescription() { return description; }
     public String getDefaultLanguage() { return defaultLanguage; }
     public String getSampleData() { return sampleData; }

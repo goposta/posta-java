@@ -14,11 +14,24 @@ public class UpdateFormRequest {
 
     private String name;
 
-    private String slug;
+    @JsonProperty("display_name")
+    private String displayName;
 
     private String description;
 
     private String status;
+
+    /** Mode is "inbox" or "collect". */
+    private String mode;
+
+    /** Fields replaces the questions. Saved keys cannot be removed; archive them instead. */
+    private List<FormField> fields;
+
+    @JsonProperty("unknown_fields")
+    private String unknownFields;
+
+    @JsonProperty("redact_pii_in_webhooks")
+    private Boolean redactPiiInWebhooks;
 
     @JsonProperty("allowed_origins")
     private List<String> allowedOrigins;
@@ -82,12 +95,20 @@ public class UpdateFormRequest {
 
     public UpdateFormRequest name(String name) { this.name = name; return this; }
     public String getName() { return name; }
-    public UpdateFormRequest slug(String slug) { this.slug = slug; return this; }
-    public String getSlug() { return slug; }
+    public UpdateFormRequest displayName(String displayName) { this.displayName = displayName; return this; }
+    public String getDisplayName() { return displayName; }
     public UpdateFormRequest description(String description) { this.description = description; return this; }
     public String getDescription() { return description; }
     public UpdateFormRequest status(String status) { this.status = status; return this; }
     public String getStatus() { return status; }
+    public UpdateFormRequest mode(String mode) { this.mode = mode; return this; }
+    public String getMode() { return mode; }
+    public UpdateFormRequest fields(List<FormField> fields) { this.fields = fields; return this; }
+    public List<FormField> getFields() { return fields; }
+    public UpdateFormRequest unknownFields(String unknownFields) { this.unknownFields = unknownFields; return this; }
+    public String getUnknownFields() { return unknownFields; }
+    public UpdateFormRequest redactPiiInWebhooks(Boolean redactPiiInWebhooks) { this.redactPiiInWebhooks = redactPiiInWebhooks; return this; }
+    public Boolean getRedactPiiInWebhooks() { return redactPiiInWebhooks; }
     public UpdateFormRequest allowedOrigins(List<String> allowedOrigins) { this.allowedOrigins = allowedOrigins; return this; }
     public List<String> getAllowedOrigins() { return allowedOrigins; }
     public UpdateFormRequest strictOrigin(Boolean strictOrigin) { this.strictOrigin = strictOrigin; return this; }

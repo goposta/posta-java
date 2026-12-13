@@ -10,9 +10,15 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CreateWorkspaceRequest {
 
+    /**
+     * Name is the identifier, like {@code acme}: lowercase letters, digits
+     * and hyphens, unique on the platform. Set Name, DisplayName or both; the
+     * missing one is derived from the other. Name cannot change later.
+     */
     private String name;
 
-    private String slug;
+    @JsonProperty("display_name")
+    private String displayName;
 
     private String description;
 
@@ -24,8 +30,8 @@ public class CreateWorkspaceRequest {
 
     public CreateWorkspaceRequest name(String name) { this.name = name; return this; }
     public String getName() { return name; }
-    public CreateWorkspaceRequest slug(String slug) { this.slug = slug; return this; }
-    public String getSlug() { return slug; }
+    public CreateWorkspaceRequest displayName(String displayName) { this.displayName = displayName; return this; }
+    public String getDisplayName() { return displayName; }
     public CreateWorkspaceRequest description(String description) { this.description = description; return this; }
     public String getDescription() { return description; }
     public CreateWorkspaceRequest defaultLanguage(String defaultLanguage) { this.defaultLanguage = defaultLanguage; return this; }

@@ -3,6 +3,7 @@ package com.github.goposta.posta;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Message is a web form submission. State tracks triage ("new", "open",
@@ -28,7 +29,19 @@ public class Message {
 
     private String body;
 
+    /** Fields are the submitted fields as text, in submitted order. */
     private List<MessageField> fields;
+
+    /**
+     * Data holds the typed answers of a form with questions, keyed by question
+     * key: numbers stay numbers, checkboxes booleans, and multi-choice answers
+     * lists.
+     */
+    private Map<String, Object> data;
+
+    /** SchemaVersion is the form schema version the answers were validated by. */
+    @JsonProperty("schema_version")
+    private int schemaVersion;
 
     private List<MessageAttachment> attachments;
 
@@ -53,6 +66,27 @@ public class Message {
 
     @JsonProperty("assigned_to_id")
     private Long assignedToId;
+
+    @JsonProperty("assigned_to")
+    private MessageAssignee assignedTo;
+
+    private List<String> tags;
+
+    /** Priority is "low", "normal", "high", or "urgent". */
+    private String priority;
+
+    @JsonProperty("team_id")
+    private Long teamId;
+
+    private MessageTeam team;
+
+    /** MatchedRules lists the UUIDs of the routing rules that matched. */
+    @JsonProperty("matched_rules")
+    private List<String> matchedRules;
+
+    /** RoutedBy names the routing rules that matched (single-message reads only). */
+    @JsonProperty("routed_by")
+    private List<RoutingRuleRef> routedBy;
 
     @JsonProperty("client_ip")
     private String clientIp;
@@ -92,6 +126,8 @@ public class Message {
     public String getSubject() { return subject; }
     public String getBody() { return body; }
     public List<MessageField> getFields() { return fields; }
+    public Map<String, Object> getData() { return data; }
+    public int getSchemaVersion() { return schemaVersion; }
     public List<MessageAttachment> getAttachments() { return attachments; }
     public String getSenderName() { return senderName; }
     public String getSenderEmail() { return senderEmail; }
@@ -101,6 +137,13 @@ public class Message {
     public double getSpamScore() { return spamScore; }
     public List<String> getScanReasons() { return scanReasons; }
     public Long getAssignedToId() { return assignedToId; }
+    public MessageAssignee getAssignedTo() { return assignedTo; }
+    public List<String> getTags() { return tags; }
+    public String getPriority() { return priority; }
+    public Long getTeamId() { return teamId; }
+    public MessageTeam getTeam() { return team; }
+    public List<String> getMatchedRules() { return matchedRules; }
+    public List<RoutingRuleRef> getRoutedBy() { return routedBy; }
     public String getClientIp() { return clientIp; }
     public String getOrigin() { return origin; }
     public String getReferer() { return referer; }

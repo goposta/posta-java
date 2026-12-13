@@ -12,9 +12,14 @@ public class Workspace {
 
     private long id;
 
+    /**
+     * Name is the workspace's identifier, like {@code acme}: lowercase
+     * letters, digits and hyphens. It cannot change; DisplayName is the label.
+     */
     private String name;
 
-    private String slug;
+    @JsonProperty("display_name")
+    private String displayName;
 
     private String description;
 
@@ -37,7 +42,7 @@ public class Workspace {
 
     public long getId() { return id; }
     public String getName() { return name; }
-    public String getSlug() { return slug; }
+    public String getDisplayName() { return displayName; }
     public String getDescription() { return description; }
     public long getOwnerId() { return ownerId; }
     public String getRole() { return role; }

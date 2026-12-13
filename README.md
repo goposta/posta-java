@@ -67,6 +67,22 @@ workspace; an account-wide key or a user session must name one:
 PostaClient posta = new PostaClient(baseUrl, apiKey, Duration.ofSeconds(30), 42L);
 ```
 
+### Names and display names
+
+Workspaces, forms, templates, stylesheets and SSO providers share one naming
+scheme (Posta 0.18+): `name` is the identifier — lowercase letters, digits and
+hyphens, up to 63 characters, like `contact-form` — and `displayName` is the
+label people see. On create, set either and Posta derives the other. A
+template's name is what a send passes as `template`; a provider's name is the
+one in its sign-in URL. A workspace's or provider's name cannot change: update
+its `displayName` instead.
+
+```java
+Workspace ws = posta.workspaces.create(new CreateWorkspaceRequest()
+        .name("acme").displayName("Acme Inc."));
+posta.workspaces.update(new UpdateWorkspaceRequest().displayName("Acme Corporation"));
+```
+
 ### API key scopes
 
 A key reaches only what its scopes allow. `Scopes.SEND` covers the public send
@@ -107,7 +123,8 @@ PostaClient posta = new PostaClient(
 | `campaigns` | CRUD, send, pause, resume, cancel, duplicate, messages, analytics |
 | `analytics` | emails, dashboard, providers, dashboardStats |
 | `forms` | CRUD, rotateKey, snippet, nonce, public submit |
-| `messages`, `messageFilters` | list, triage, reply, attachments; filter CRUD and dry-run |
+| `messages`, `messageFilters` | list, triage, reply, tags, priority, team, attachments; filter CRUD and dry-run |
+| `submissions` | a form's responses with typed `data`: list with answer filters, summary, CSV/JSON export |
 | `inbound` | list, get, retry, raw `.eml`, attachments |
 | `apiKeys` | create, list, get, revoke, delete |
 | `workspaces` | CRUD, members, invitations, settings, SSO, audit log, export/import, GDPR |
@@ -161,13 +178,24 @@ posta.emails.send(new SendEmailRequest()
 
 ```java
 Template tpl = posta.templates.create(
-        new CreateTemplateRequest().name("welcome").defaultLanguage("en"));
+        new CreateTemplateRequest().name("welcome").displayName("Welcome").defaultLanguage("en"));
 TemplateVersion ver = posta.templates.createVersion(tpl.getId(), new CreateVersionRequest());
 posta.templates.createLocalization(tpl.getId(), ver.getId(), new CreateLocalizationRequest()
         .language("en")
         .subjectTemplate("Welcome, {{.name}}")
         .htmlTemplate("<h1>Welcome, {{.name}}</h1>"));
 posta.templates.activateVersion(tpl.getId(), ver.getId());
+```
+
+To start from an existing HTML document, `importHtml` uploads it and creates a
+template with one active version. Every field but `html` is optional: the
+subject defaults to the document's `<title>`, the language to the workspace's
+default.
+
+```java
+Template imported = posta.templates.importHtml(new ImportHTMLRequest()
+        .name("newsletter").displayName("Newsletter")
+        .html(Files.readString(Path.of("newsletter.html"))));
 ```
 
 ### Campaigns
@@ -228,7 +256,8 @@ Event constants live on `WebhookEvents`: `EMAIL_SENT`, `EMAIL_FAILED`,
 
 ```java
 Form form = posta.forms.create(new CreateFormRequest()
-        .name("Contact")
+        .name("contact")
+        .displayName("Contact")
         .allowedOrigins(List.of("https://example.com"))
         .strictOrigin(true)
         .notifyEmails(List.of("team@example.com")));
@@ -238,6 +267,41 @@ System.out.println(snippet.getHtml());
 
 PageableResponse<Message> inbox = posta.messages.list(0, 20, null, null, "new", null);
 ```
+
+A form with questions validates submissions and stores typed answers in
+`data`, keyed by question key: numbers stay numbers, checkboxes booleans,
+multi-choice answers lists.
+
+```java
+Form survey = posta.forms.create(new CreateFormRequest()
+        .name("customer-survey")
+        .displayName("Customer survey")
+        .mode("collect")
+        .fields(List.of(
+                new FormField().key("email").label("Email").type("email")
+                        .required(true).role("sender_email").pii(true),
+                new FormField().key("department").label("Department").type("select")
+                        .options(List.of(new FormFieldOption().value("sales"),
+                                new FormFieldOption().value("support"))),
+                new FormField().key("nps").label("How likely are you to recommend us?")
+                        .type("scale").min(0.0).max(10.0))));
+
+// Promoters in sales, newest first.
+PageableResponse<Message> page = posta.submissions.list(survey.getId(), new SubmissionQuery()
+        .answer("department", "sales")
+        .answerAtLeast("nps", 9));
+for (Message m : page.getData()) {
+    System.out.println(m.getData().get("nps") + " " + m.getTags() + " " + m.getPriority());
+}
+
+SubmissionSummary summary = posta.submissions.summary(survey.getId());
+Http.Download csv = posta.submissions.export(survey.getId(), "csv");
+```
+
+The `message.received` webhook (`MessageWebhookEvent`) carries the same
+`data`, plus `tags`, `priority`, `team_id` and `matched_rules` set by routing
+rules. A form with `redactPiiInWebhooks` leaves personal-data answers out and
+lists their keys in `redacted_fields`.
 
 ## Errors
 

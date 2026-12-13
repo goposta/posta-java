@@ -12,9 +12,15 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CreateOAuthProviderRequest {
 
+    /**
+     * Name is the identifier used in the sign-in URLs, like {@code google}:
+     * lowercase letters, digits and hyphens. Set Name, DisplayName or both;
+     * the missing one is derived from the other. Name cannot change later.
+     */
     private String name;
 
-    private String slug;
+    @JsonProperty("display_name")
+    private String displayName;
 
     private String type;
 
@@ -47,8 +53,8 @@ public class CreateOAuthProviderRequest {
 
     public CreateOAuthProviderRequest name(String name) { this.name = name; return this; }
     public String getName() { return name; }
-    public CreateOAuthProviderRequest slug(String slug) { this.slug = slug; return this; }
-    public String getSlug() { return slug; }
+    public CreateOAuthProviderRequest displayName(String displayName) { this.displayName = displayName; return this; }
+    public String getDisplayName() { return displayName; }
     public CreateOAuthProviderRequest type(String type) { this.type = type; return this; }
     public String getType() { return type; }
     public CreateOAuthProviderRequest clientId(String clientId) { this.clientId = clientId; return this; }

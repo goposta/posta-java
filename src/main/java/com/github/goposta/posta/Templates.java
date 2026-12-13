@@ -1,6 +1,7 @@
 package com.github.goposta.posta;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -77,9 +78,44 @@ public class Templates {
         return http.post(Http.WS + "/templates/import", payload, Template.class);
     }
 
-    /** Creates a template from a raw HTML document. */
+    /**
+     * Creates a template from a raw HTML document, uploaded as
+     * {@code multipart/form-data}: Html is the {@code file} part, named
+     * {@code <name>.html} (or the display name, or {@code template.html}), and
+     * the other fields that are set go along as form fields. Unset fields fall
+     * back to the server's defaults: the subject to the document's
+     * {@code <title>}, the language to the workspace's default.
+     */
     public Template importHtml(ImportHTMLRequest request) throws PostaException, IOException {
-        return http.post(Http.WS + "/templates/import-html", request, Template.class);
+        if (request == null || request.getHtml() == null) {
+            throw new IllegalArgumentException("importHtml requires the HTML document");
+        }
+        Map<String, String> fields = new LinkedHashMap<>();
+        putIfSet(fields, "name", request.getName());
+        putIfSet(fields, "display_name", request.getDisplayName());
+        putIfSet(fields, "subject", request.getSubjectTemplate());
+        putIfSet(fields, "language", request.getLanguage());
+        putIfSet(fields, "description", request.getDescription());
+
+        String stem = firstSet(request.getName(), request.getDisplayName(), "template")
+                .replaceAll("[\\r\\n\"\\\\/]", "_");
+        return http.upload(Http.WS + "/templates/import-html", "file", stem + ".html",
+                request.getHtml().getBytes(StandardCharsets.UTF_8), fields, Template.class);
+    }
+
+    private static void putIfSet(Map<String, String> fields, String key, String value) {
+        if (value != null && !value.isEmpty()) {
+            fields.put(key, value);
+        }
+    }
+
+    private static String firstSet(String... values) {
+        for (String v : values) {
+            if (v != null && !v.trim().isEmpty()) {
+                return v.trim();
+            }
+        }
+        return "";
     }
 
     /** Returns every version of a template, newest first. */

@@ -90,7 +90,8 @@ public class Auth {
     }
 
     /**
-     * Returns the URL that begins an OAuth sign-in with {@code provider}.
+     * Returns the URL that begins an OAuth sign-in with {@code provider},
+     * the provider's name (its identifier, not its display name).
      * Redirect the browser here; Posta handles the callback itself.
      */
     public String authorizeUrl(String provider) {

@@ -12,9 +12,13 @@ public class AdminWorkspace {
 
     private long id;
 
+    /**
+     * Name is the workspace's identifier; DisplayName is its label.
+     */
     private String name;
 
-    private String slug;
+    @JsonProperty("display_name")
+    private String displayName;
 
     @JsonProperty("owner_id")
     private long ownerId;
@@ -33,7 +37,7 @@ public class AdminWorkspace {
 
     public long getId() { return id; }
     public String getName() { return name; }
-    public String getSlug() { return slug; }
+    public String getDisplayName() { return displayName; }
     public long getOwnerId() { return ownerId; }
     public Long getPlanId() { return planId; }
     public String getPlanName() { return planName; }
