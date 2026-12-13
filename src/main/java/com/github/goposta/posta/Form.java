@@ -18,9 +18,14 @@ public class Form {
     @JsonProperty("workspace_id")
     private Long workspaceId;
 
+    /**
+     * Name is the form's identifier, like {@code contact-form}: lowercase
+     * letters, digits and hyphens. DisplayName is its label.
+     */
     private String name;
 
-    private String slug;
+    @JsonProperty("display_name")
+    private String displayName;
 
     private String description;
 
@@ -28,6 +33,37 @@ public class Form {
     private String publicKey;
 
     private String status;
+
+    /** Mode is "inbox" (conversations to answer) or "collect" (responses read as a table). */
+    private String mode;
+
+    /** Fields are the questions; null for a form that accepts any fields. */
+    private List<FormField> fields;
+
+    /**
+     * SchemaVersion increments whenever Fields changes; each message records
+     * the version it was validated by.
+     */
+    @JsonProperty("schema_version")
+    private int schemaVersion;
+
+    /**
+     * UnknownFields is what happens to submitted keys the schema does not
+     * declare: "keep", "drop", or "reject".
+     */
+    @JsonProperty("unknown_fields")
+    private String unknownFields;
+
+    /** RedactPiiInWebhooks leaves personal-data answers out of webhook payloads. */
+    @JsonProperty("redact_pii_in_webhooks")
+    private boolean redactPiiInWebhooks;
+
+    /**
+     * PiiEncrypted reports that the deployment encrypts personal-data answers
+     * at rest, so they cannot be filtered or searched.
+     */
+    @JsonProperty("pii_encrypted")
+    private boolean piiEncrypted;
 
     @JsonProperty("allowed_origins")
     private List<String> allowedOrigins;
@@ -112,14 +148,26 @@ public class Form {
     public Long getWorkspaceId() { return workspaceId; }
     public Form name(String name) { this.name = name; return this; }
     public String getName() { return name; }
-    public Form slug(String slug) { this.slug = slug; return this; }
-    public String getSlug() { return slug; }
+    public Form displayName(String displayName) { this.displayName = displayName; return this; }
+    public String getDisplayName() { return displayName; }
     public Form description(String description) { this.description = description; return this; }
     public String getDescription() { return description; }
     public Form publicKey(String publicKey) { this.publicKey = publicKey; return this; }
     public String getPublicKey() { return publicKey; }
     public Form status(String status) { this.status = status; return this; }
     public String getStatus() { return status; }
+    public Form mode(String mode) { this.mode = mode; return this; }
+    public String getMode() { return mode; }
+    public Form fields(List<FormField> fields) { this.fields = fields; return this; }
+    public List<FormField> getFields() { return fields; }
+    public Form schemaVersion(int schemaVersion) { this.schemaVersion = schemaVersion; return this; }
+    public int getSchemaVersion() { return schemaVersion; }
+    public Form unknownFields(String unknownFields) { this.unknownFields = unknownFields; return this; }
+    public String getUnknownFields() { return unknownFields; }
+    public Form redactPiiInWebhooks(boolean redactPiiInWebhooks) { this.redactPiiInWebhooks = redactPiiInWebhooks; return this; }
+    public boolean isRedactPiiInWebhooks() { return redactPiiInWebhooks; }
+    public Form piiEncrypted(boolean piiEncrypted) { this.piiEncrypted = piiEncrypted; return this; }
+    public boolean isPiiEncrypted() { return piiEncrypted; }
     public Form allowedOrigins(List<String> allowedOrigins) { this.allowedOrigins = allowedOrigins; return this; }
     public List<String> getAllowedOrigins() { return allowedOrigins; }
     public Form strictOrigin(boolean strictOrigin) { this.strictOrigin = strictOrigin; return this; }

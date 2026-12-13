@@ -6,11 +6,14 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 /**
  * UpdateOAuthProviderRequest changes an SSO provider. Omit ClientSecret to
  * keep the stored one.
+ * A provider's Name is in its sign-in URLs and cannot change; set DisplayName
+ * to rename it.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class UpdateOAuthProviderRequest {
 
-    private String name;
+    @JsonProperty("display_name")
+    private String displayName;
 
     @JsonProperty("client_id")
     private String clientId;
@@ -41,8 +44,8 @@ public class UpdateOAuthProviderRequest {
 
     private Boolean hidden;
 
-    public UpdateOAuthProviderRequest name(String name) { this.name = name; return this; }
-    public String getName() { return name; }
+    public UpdateOAuthProviderRequest displayName(String displayName) { this.displayName = displayName; return this; }
+    public String getDisplayName() { return displayName; }
     public UpdateOAuthProviderRequest clientId(String clientId) { this.clientId = clientId; return this; }
     public String getClientId() { return clientId; }
     public UpdateOAuthProviderRequest clientSecret(String clientSecret) { this.clientSecret = clientSecret; return this; }

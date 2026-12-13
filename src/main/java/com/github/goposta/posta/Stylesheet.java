@@ -17,7 +17,14 @@ public class Stylesheet {
     @JsonProperty("workspace_id")
     private Long workspaceId;
 
+    /**
+     * Name is the stylesheet's identifier, like {@code brand}. DisplayName
+     * is its label.
+     */
     private String name;
+
+    @JsonProperty("display_name")
+    private String displayName;
 
     private String css;
 
@@ -35,6 +42,8 @@ public class Stylesheet {
     public Long getWorkspaceId() { return workspaceId; }
     public Stylesheet name(String name) { this.name = name; return this; }
     public String getName() { return name; }
+    public Stylesheet displayName(String displayName) { this.displayName = displayName; return this; }
+    public String getDisplayName() { return displayName; }
     public Stylesheet css(String css) { this.css = css; return this; }
     public String getCss() { return css; }
     public Stylesheet createdAt(String createdAt) { this.createdAt = createdAt; return this; }

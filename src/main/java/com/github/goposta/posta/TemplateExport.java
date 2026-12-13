@@ -14,6 +14,9 @@ public class TemplateExport {
 
     private String name;
 
+    @JsonProperty("display_name")
+    private String displayName;
+
     private String description;
 
     @JsonProperty("default_language")
@@ -32,6 +35,8 @@ public class TemplateExport {
 
     public TemplateExport name(String name) { this.name = name; return this; }
     public String getName() { return name; }
+    public TemplateExport displayName(String displayName) { this.displayName = displayName; return this; }
+    public String getDisplayName() { return displayName; }
     public TemplateExport description(String description) { this.description = description; return this; }
     public String getDescription() { return description; }
     public TemplateExport defaultLanguage(String defaultLanguage) { this.defaultLanguage = defaultLanguage; return this; }

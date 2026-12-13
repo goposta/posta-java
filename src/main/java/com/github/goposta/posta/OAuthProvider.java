@@ -11,9 +11,15 @@ public class OAuthProvider {
 
     private long id;
 
+    /**
+     * Name is the provider's identifier, used in its sign-in URLs
+     * ({@code /auth/oauth/{name}/authorize}). It cannot change; DisplayName
+     * is shown on the sign-in button.
+     */
     private String name;
 
-    private String slug;
+    @JsonProperty("display_name")
+    private String displayName;
 
     /**
      * Type is the protocol family, such as "oidc", "google", or "github".
@@ -50,7 +56,7 @@ public class OAuthProvider {
 
     public long getId() { return id; }
     public String getName() { return name; }
-    public String getSlug() { return slug; }
+    public String getDisplayName() { return displayName; }
     public String getType() { return type; }
     public String getIssuer() { return issuer; }
     public String getScopes() { return scopes; }

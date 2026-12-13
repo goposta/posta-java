@@ -5,18 +5,40 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 
 /**
- * CreateFormRequest creates a form endpoint. Only Name is required; the
- * anti-spam defaults are sensible and can be tuned afterwards with
- * [FormsService.Update].
+ * CreateFormRequest creates a form endpoint. Only Name or DisplayName is
+ * required; the anti-spam defaults are sensible and can be tuned afterwards
+ * with [FormsService.Update].
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CreateFormRequest {
 
+    /**
+     * Name is the identifier, like {@code contact-form}: lowercase letters,
+     * digits and hyphens. Set Name, DisplayName or both; the missing one is
+     * derived from the other.
+     */
     private String name;
 
-    private String slug;
+    @JsonProperty("display_name")
+    private String displayName;
 
     private String description;
+
+    /**
+     * Mode is "inbox" (the default) or "collect". A collect form defaults to
+     * a daily digest.
+     */
+    private String mode;
+
+    /** Fields are questions to validate submissions against and store as typed data. */
+    private List<FormField> fields;
+
+    /** UnknownFields is "keep" (the default), "drop", or "reject". */
+    @JsonProperty("unknown_fields")
+    private String unknownFields;
+
+    @JsonProperty("redact_pii_in_webhooks")
+    private Boolean redactPiiInWebhooks;
 
     /**
      * AllowedOrigins lists the site origins permitted to submit. Combined
@@ -62,10 +84,18 @@ public class CreateFormRequest {
 
     public CreateFormRequest name(String name) { this.name = name; return this; }
     public String getName() { return name; }
-    public CreateFormRequest slug(String slug) { this.slug = slug; return this; }
-    public String getSlug() { return slug; }
+    public CreateFormRequest displayName(String displayName) { this.displayName = displayName; return this; }
+    public String getDisplayName() { return displayName; }
     public CreateFormRequest description(String description) { this.description = description; return this; }
     public String getDescription() { return description; }
+    public CreateFormRequest mode(String mode) { this.mode = mode; return this; }
+    public String getMode() { return mode; }
+    public CreateFormRequest fields(List<FormField> fields) { this.fields = fields; return this; }
+    public List<FormField> getFields() { return fields; }
+    public CreateFormRequest unknownFields(String unknownFields) { this.unknownFields = unknownFields; return this; }
+    public String getUnknownFields() { return unknownFields; }
+    public CreateFormRequest redactPiiInWebhooks(Boolean redactPiiInWebhooks) { this.redactPiiInWebhooks = redactPiiInWebhooks; return this; }
+    public Boolean getRedactPiiInWebhooks() { return redactPiiInWebhooks; }
     public CreateFormRequest allowedOrigins(List<String> allowedOrigins) { this.allowedOrigins = allowedOrigins; return this; }
     public List<String> getAllowedOrigins() { return allowedOrigins; }
     public CreateFormRequest strictOrigin(boolean strictOrigin) { this.strictOrigin = strictOrigin; return this; }

@@ -1,7 +1,10 @@
 package com.github.goposta.posta;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import java.io.IOException;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Reads and triages the submissions collected by web forms. */
@@ -29,9 +32,20 @@ public class Messages {
     public PageableResponse<Message> list(int page, int size, Long formId,
                                           String status, String state, String q)
             throws PostaException, IOException {
+        return list(page, size, new MessageListOptions()
+                .formId(formId).status(status).state(state).q(q));
+    }
+
+    /** Returns a page of messages matching {@code options}, which may be null. */
+    public PageableResponse<Message> list(int page, int size, MessageListOptions options)
+            throws PostaException, IOException {
+        MessageListOptions o = options == null ? new MessageListOptions() : options;
         return http.getPage(Http.WS + "/messages" + Http.query(
-                "page", page, "size", size, "form_id", formId,
-                "status", status, "state", state, "q", q), Message.class);
+                "page", page, "size", size, "form_id", o.getFormId(),
+                "status", o.getStatus(), "state", o.getState(), "q", o.getQ(),
+                "after", o.getAfter(), "before", o.getBefore(), "tag", o.getTag(),
+                "priority", o.getPriority(), "team_id", o.getTeamId(), "mine", o.getMine()),
+                Message.class);
     }
 
     /**
@@ -92,6 +106,39 @@ public class Messages {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("user_id", userId);
         return http.put(Http.WS + "/messages/" + Http.seg(uuid) + "/assign", body, Message.class);
+    }
+
+    /**
+     * Adds and removes tags. Tags are lowercased; a tag in both lists is
+     * removed. Either list may be null.
+     */
+    public Message updateTags(String uuid, List<String> add, List<String> remove)
+            throws PostaException, IOException {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("add", add == null ? List.of() : add);
+        body.put("remove", remove == null ? List.of() : remove);
+        return http.put(Http.WS + "/messages/" + Http.seg(uuid) + "/tags", body, Message.class);
+    }
+
+    /** Sets the priority: {@code low}, {@code normal}, {@code high}, or {@code urgent}. */
+    public Message setPriority(String uuid, String priority) throws PostaException, IOException {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("priority", priority);
+        return http.put(Http.WS + "/messages/" + Http.seg(uuid) + "/priority", body,
+                Message.class);
+    }
+
+    /** Routes a message to a team, or clears its team when {@code teamId} is null. */
+    public Message setTeam(String uuid, Long teamId) throws PostaException, IOException {
+        // An ObjectNode keeps an explicit null, which the mapper's NON_NULL
+        // inclusion would drop from a Map.
+        ObjectNode body = http.mapper().createObjectNode().put("team_id", teamId);
+        return http.put(Http.WS + "/messages/" + Http.seg(uuid) + "/team", body, Message.class);
+    }
+
+    /** Returns the tags on recent messages, most used first. */
+    public List<TagCount> tags() throws PostaException, IOException {
+        return http.getList(Http.WS + "/message-tags", TagCount.class);
     }
 
     /** Quarantines a message and optionally learns a filter from it. */

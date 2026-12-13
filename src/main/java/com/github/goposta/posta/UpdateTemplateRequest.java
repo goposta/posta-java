@@ -10,7 +10,14 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class UpdateTemplateRequest {
 
+    /**
+     * Name is the identifier sends use as {@code template}. Renaming it
+     * breaks callers that send by the old name.
+     */
     private String name;
+
+    @JsonProperty("display_name")
+    private String displayName;
 
     private String description;
 
@@ -22,6 +29,8 @@ public class UpdateTemplateRequest {
 
     public UpdateTemplateRequest name(String name) { this.name = name; return this; }
     public String getName() { return name; }
+    public UpdateTemplateRequest displayName(String displayName) { this.displayName = displayName; return this; }
+    public String getDisplayName() { return displayName; }
     public UpdateTemplateRequest description(String description) { this.description = description; return this; }
     public String getDescription() { return description; }
     public UpdateTemplateRequest defaultLanguage(String defaultLanguage) { this.defaultLanguage = defaultLanguage; return this; }
